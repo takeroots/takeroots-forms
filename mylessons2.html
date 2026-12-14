@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>私のレッスン日</title>
+    <style>
+        :root {
+            --primary-pink: #ff85a2;
+            --primary-blue: #85a2ff;
+            --bg-color: #fdfaf9;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .calendar-section {
+            height: 90vh;
+            padding: 10px;
+        }
+
+        .header-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .nav-btn {
+            background: var(--primary-pink);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: auto repeat(5, 1fr);
+            height: calc(90vh - 55px);
+            gap: 1px;
+            background-color: #eee;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .day-cell { background: white; padding: 4px; display: flex; flex-direction: column; overflow-y: auto; }
+        .weekday-label { background: #f8f8f8; text-align: center; padding: 5px 0; font-size: 0.7rem; color: #999; }
+        .date-num { font-size: 0.8rem; font-weight: bold; }
+
+        .event-box {
+            padding: 3px;
+            border-radius: 3px;
+            font-size: 0.6rem;
+            margin-top: 2px;
+        }
+        .event-box.child0 {
+            background-color: #fff0f3;
+            border-left: 3px solid var(--primary-pink);
+        }
+        .event-box.child1 {
+            background-color: #f0f3ff;
+            border-left: 3px solid var(--primary-blue);
+        }
+
+        #loadingOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-pink);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .holiday_alert {
+            padding: 4px 7px;
+            text-align: center;
+            background: #ffc8d5;
+            border-radius: 3px;
+            font-weight: bold;
+            color: red;
+            font-size: 0.8em;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="loadingOverlay"><div class="spinner"></div></div>
+
+<div class="calendar-section">
+    <div class="header-nav">
+        <button id="prevBtn" style="visibility:hidden" onclick="changeMonth(-1)" class="nav-btn">◀ 前の月</button>
+        <div id="displayMonth" style="font-weight:bold"></div>
+        <button id="nextBtn" onclick="changeMonth(1)" class="nav-btn">次の月 ▶</button>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+</div>
+
+<script>
+    const urlBase = "https://script.google.com/macros/s/AKfycbycP5R3F77Que73ljRK0wkcROOvtsGN--4oE_fP_6eseeEDpb7t3O2TUJ7ncAlQAtdY/exec";
+    const urlParams = new URLSearchParams(window.location.search);
+    const uid = `U${urlParams.get('key')}`;
+
+    // apiData: { date, start, end, menu, childIndex }[] の配列
+    let apiData = [];
+    let currentViewDate = new Date();
+    const today = new Date();
+    let holidays = []
+
+    if (uid) {
+        init();
+    }
+
+    async function init() {
+        try {
+            
+            // 祝日・子供の名前・全員のレッスンを1回で取得(2026-12 高速化)
+            const res = await fetch(`${urlBase}?mylessons=${encodeURIComponent(uid)}`);
+            const json = await res.json();
+            holidays = json.holidays || [];
+            const names = json.names || [];
+
+            if (names.length === 0) {
+                document.getElementById("loadingOverlay").innerHTML = '<p style="color:#999">レッスン情報が見つかりませんでした</p>';
+                return;
+            }
+
+            const results = names.map(name => ({ lessons: (json.lessons || {})[name] || [] }));
+
+            // 3. 合算（childIndex で色分け用に識別）
+            apiData = results.flatMap((r, i) =>
+                (r.lessons || []).map(lesson => ({ ...lesson, childIndex: i }))
+            );
+
+            renderCalendar();
+        } catch (e) {
+            alert("データの取得に失敗しました");
+        } finally {
+            document.getElementById("loadingOverlay").style.display = "none";
+        }
+    }
+
+    function renderCalendar() {
+        const year = currentViewDate.getFullYear();
+        const month = currentViewDate.getMonth();
+
+        // 前月ボタン：1年前まで
+        const minDate = new Date(today.getFullYear() - 1, today.getMonth(), 1);
+        // 次月ボタン：2ヶ月後まで
+        const maxDate = new Date(today.getFullYear(), today.getMonth() + 2, 1);
+
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const currentFirst = new Date(year, month, 1);
+
+        prevBtn.style.visibility = currentFirst <= minDate ? 'hidden' : 'visible';
+        nextBtn.style.visibility = currentFirst >= maxDate ? 'hidden' : 'visible';
+
+        document.getElementById('displayMonth').innerText = `${year}年 ${month + 1}月`;
+
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+        ['日','月','火','水','木','金','土'].forEach(w => {
+            grid.innerHTML += `<div class="weekday-label">${w}</div>`;
+        });
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const lastDate = new Date(year, month + 1, 0).getDate();
+
+        // 日付ごとに複数イベントを格納
+        const eventMap = {};
+        apiData.forEach(d => {
+            const parts = d.date.split('/');
+            const dt = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+            if (dt.getFullYear() === year && dt.getMonth() === month) {
+                const day = dt.getDate();
+                if (!eventMap[day]) eventMap[day] = [];
+                eventMap[day].push(d);
+            }
+        });
+        for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div class="day-cell"></div>`;
+        for (let d = 1; d <= lastDate; d++) {
+            // その日付が休日に含まれている場合
+            const dateStr = `${year}/${String(month + 1).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+
+            const events = eventMap[d] || [];
+            const evHtml = events.map(ev =>
+                `<div class="event-box child${ev.childIndex}"><b>${ev.start}</b><br>${ev.menu || '未定'}</div>`
+            ).join('');
+            if (holidays.includes(dateStr)) {
+                grid.innerHTML += `<div class="day-cell"><span class="date-num">${d}</span><div class="holiday_alert">休講日</div>${evHtml}</div>`;
+            } else {
+                grid.innerHTML += `<div class="day-cell"><span class="date-num">${d}</span>${evHtml}</div>`;
+            }
+            
+        }
+    }
+
+    function changeMonth(diff) {
+        currentViewDate.setMonth(currentViewDate.getMonth() + diff);
+        renderCalendar();
+    }
+</script>
+</body>
+</html>

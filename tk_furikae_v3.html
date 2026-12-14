@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>TAKEROOTS お振替フォーム</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="https://take-roots.jp/wp-content/uploads/2022/02/cropped-favicon-32x32.png" sizes="32x32">
+<link rel="icon" href="https://take-roots.jp/wp-content/uploads/2022/02/cropped-favicon-192x192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="https://take-roots.jp/wp-content/uploads/2022/02/cropped-favicon-180x180.png">
+</head>
+<body style="margin: 0;">
+<div class="form-container" style="width: calc(100% - 30px);padding: 15px;height: 100%;">
+    <div style="height: calc((100vh - 30px) * 0.08);
+    display: flex;
+    background: aliceblue;
+    justify-content: center;
+    align-items: center;">
+        <div style="text-align: center;"><img onerror="this.style.display='none'" src="https://take-roots.jp/wp-content/uploads/2022/05/new-08.png" style="width: 120px;margin-top: 3px;"></div>
+        <div style="padding: 0px 0;
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+        margin-left: 10px;
+        color: #122988;">振替申請フォーム</div>
+    </div>
+    <form id="customForm" name="furikae" style="height: calc((100vh - 60px) * 0.92);padding: 15px 0;">
+        <div id="loadingContainer" class="" style="height: 100%;display: flex;flex-direction: column;justify-content: center;align-items: center;">
+                <div id="loadingSpinner"></div>
+                <div id="loadingText" style="margin-top: 30px;font-size: 18px;">レッスン情報を<br>読み込んでいます..</div>
+        </div>
+        <div id="name_form" class="hidden" style="height: 100%;display: flex;flex-direction: column;justify-content: center;align-items: center;">
+            
+            <div class="form_item" style="margin-bottom: 60px;display: flex;flex-direction: column;align-items: center;">
+                <div style="width: 100%;margin-bottom: 30px;">
+                    <div style="font-size: 15px;
+                        font-weight: bold;
+                        color: #ffffff;
+                        background: #122988;
+                        padding: 4px 15px;
+                        margin-bottom: 10px;">お振替手順</div>
+                    <div>
+                        <div>1. お子様のお名前を選ぶ</div>
+                        <div>2. 振替レッスンを選ぶ (次のページ)</div>
+                        <div>3. 振替先レッスンを選ぶ (次のページ)</div>
+                        <div>4. 理由を選び送信 (次のページ)</div>
+                    </div>
+                </div>
+                <div style="width: 100%;margin-bottom: 0px;">
+                    <div style="font-size: 15px;
+                        font-weight: bold;
+                        color: #ffffff;
+                        background: #122988;
+                        padding: 4px 15px;
+                        margin-bottom: 10px;">ご注意事項</div>
+                    <div>
+                        <div>・お振替はレッスンの1週前まで可能です</div>
+                        <div>・体調不良等による急なご欠席については直接LINEにてご連絡ください</div>
+                    </div>
+                </div>
+                <div style="width: 100%;border-bottom: solid 1px gray;margin: 30px 0 30px;"></div>
+                <div class="form_item_title" style="text-align: center;font-size: 16px;margin-bottom: 30px;">1.お振替をするお子様の名前を選んでください</div>
+                <select id="nameInput" name="977785111" required></select>
+            </div>
+            <div style="width: 90%;text-align: center;position: fixed;bottom: 30px;">
+                <button
+                    id="nameSubmitButton"
+                    class="disabled"
+                    style="width: 80%;
+                    font-size: 18px;
+                    font-weight: bold;
+                    padding: 10px;
+                    border: none;
+                    border-radius: 5px;
+                    background: #122a88;
+                    color: #fff;"
+                    type="button" onclick="fetchMoto()" disabled>この生徒様をお振替</button>
+            </div>
+        </div>
+        <div id="date_form" class="hidden" style="display: flex;flex-direction: column;align-items: center;">
+            <div id="date_form_title"></div>
+            <div class="form_item">
+                <div class="form_item_title">2.振替元のレッスンを選んでください</div>
+                <select id="lessonFrom" class="disabled" name="466402517" onchange="selectFrom()" required>
+                    <option value="">読み込んでいます..</option>
+                </select>
+            </div>
+            <div class="form_item">
+                <div class="form_item_title">3.振替先日程を選んでください</div>
+                <select id="lessonTo" class="disabled" name="549770511" onchange="validate()" required disabled>
+                    <option value="">振替元日時を選んでください</option>
+                </select>
+            </div>
+            <div class="form_item">
+                <div class="form_item_title">4.お振替の理由</div>
+                <div class="radio-group-box" style="display: flex;flex-direction: row;flex-wrap: wrap;">
+                    <label><input type="radio" name="reasons" value="学校行事のため" onchange="validate()">学校行事のため</label>
+                    <label><input type="radio" name="reasons" value="家庭都合のため" onchange="validate()">家庭都合のため</label>
+                    <label><input type="radio" name="reasons" value="体調不良のため" onchange="validate()">体調不良のため</label>
+                    <label><input type="radio" name="reasons" value="その他" onchange="validate()">その他</label>
+                </div>
+            </div>
+            <div class="form_item" style="margin-bottom:  0 !important;">
+                <div class="form_item_title">その他特記事項（あれば）</div>
+                <textarea id="sonota" name="1778659659" rows="5" style="width: calc(100% - 10px);border: solid 1px #979797;border-radius: 5px;padding: 6px;font-size: 16px;"></textarea>
+            </div>
+            <div style="width: 100%;
+            max-width: calc(100vw - 30px);
+            position: fixed;
+            bottom: 30px;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-around;">
+                <button
+                    type="button"
+                    id="backBtn"
+                    onclick="backPage(1)"
+                    style="width: 23%;
+                    font-size: 18px;
+                    font-weight: bold;
+                    padding: 10px;
+                    border: solid 1px gray;
+                    border-radius: 5px;
+                    background: #fff;
+                    color: gray;"
+                >戻る</button>
+                <button
+                    type="button"
+                    id="nextBtnToConfirm"
+                    onclick="toConfirm()"
+                    class="disabled"
+                    style="
+                        width: 70%;
+                        font-size: 18px;
+                        font-weight: bold;
+                        padding: 10px;
+                        border: none;
+                        border-radius: 5px;
+                        background: #122a88;
+                        color: #fff;"
+                    disabled>確認画面へ</button>
+            </div>
+        </div>
+        <div id="confirm_form" class="hidden" style="display: flex;flex-direction: column;align-items: center;">
+            <div style="margin-bottom: 20px;">
+                <div style="font-size: 15px;
+                    font-weight: bold;
+                    color: #ffffff;
+                    background: #122988;
+                    padding: 4px 15px;
+                    margin-bottom: 10px;">お振替内容</div>
+                <div class="confirm_infobox_item">
+                    <span class="confirm_infobox_item_title">【お名前】</span>
+                    <span id="confirm_name"></span>
+                </div>
+                <div class="confirm_infobox_item">
+                    <span class="confirm_infobox_item_title">【お振替元】</span>
+                    <span id="confirm_from"></span>
+                </div>
+                <div class="confirm_infobox_item">
+                    <span class="confirm_infobox_item_title">【お振替先】</span>
+                    <span id="confirm_to"></span>
+                </div>
+            </div>
+            <div style="width: 100%;margin-bottom: 0px;">
+                <div style="font-size: 15px;
+                    font-weight: bold;
+                    color: #ffffff;
+                    background: #122988;
+                    padding: 4px 15px;
+                    margin-bottom: 10px;">ご確認ください</div>
+                <div style="padding: 0 5px;">
+                    <div class="confirm_desc">
+                        <div class="dott">⚫︎</div>
+                        <div class="confirm_desc_text">「振替申請＝お振替確定」ではございません。</div>
+                    </div>
+                    <div class="confirm_desc">
+                        <div class="dott">⚫︎</div>
+                        <div class="confirm_desc_text">LINEで「お振替確定」が届くと振替完了です。</div>
+                    </div>
+                    <div class="confirm_desc">
+                        <div class="dott">⚫︎</div>
+                        <div class="confirm_desc_text">お振替日を欠席した場合、お振替分をさらに振替することは出来ません。</div>
+                    </div>
+                    <div class="confirm_desc">
+                        <div class="dott">⚫︎</div>
+                        <div class="confirm_desc_text">タイミングによっては満席の可能性がありますので、ご了承ください。</div>
+                    </div>
+                    <div class="confirm_desc">
+                        <div class="dott">⚫︎</div>
+                        <div class="confirm_desc_text">日程が合わずお振替が出来なかった場合のお月謝のご返金は行っておりません。</div>
+                    </div>
+                </div>
+                <div class="checkbox-group">
+                    <label for="confirm" style="font-size: 20px;display: flex;align-items: center;justify-content: center;margin: 20px 0;">
+                        <input
+                            type="checkbox" id="confirm" name="2141492047" value="確認しました！"
+                            style="width: 25px;height: 25px;margin: 0 10px 0 0;">確認しました！
+                    </label>
+                </div>
+            </div>
+            <div style="width: 100%;
+            max-width: calc(100vw - 30px);
+            position: fixed;
+            bottom: 30px;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-around;">
+                <button
+                    type="button"
+                    id="backBtn"
+                    onclick="backPage(2)"
+                    style="width: 23%;
+                    font-size: 18px;
+                    font-weight: bold;
+                    padding: 10px;
+                    border: solid 1px gray;
+                    border-radius: 5px;
+                    background: #fff;
+                    color: gray;"
+                >戻る</button>
+                <button
+                    type="submit"
+                    id="submitBtn"
+                    class="disabled"
+                    style="
+                        width: 70%;
+                        font-size: 18px;
+                        font-weight: bold;
+                        padding: 10px;
+                        border: none;
+                        border-radius: 5px;
+                        background: #122a88;
+                        color: #fff;"
+                    disabled>振替申請する</button>
+            </div>
+        </div>
+    </form>
+    <div id="thanks" class="hidden" style="height: calc((100vh - 60px) * 0.92);padding: 20px 0;display: flex;flex-direction: column;justify-content: center;align-items: center;">
+        <div style="font-size: 24px;font-weight: bold;text-align: center;margin-top: 10px;margin-bottom: 5px;">お振替申請を</div>
+        <div style="font-size: 24px;font-weight: bold;text-align: center;margin-bottom: 20px;">受付ました！</div>
+        <div style="font-size: 18px;text-align: center;margin-bottom: 20px;">
+            予定を確認でき次第、ご回答いたしますのでしばしお待ちください💡
+        </div>
+    </div>
+</div>
+
+
+<script>
+const nameSubmitButton = document.getElementById("nameSubmitButton");
+const name_form = document.getElementById("name_form");
+const date_form = document.getElementById("date_form");
+const confirm_form = document.getElementById("confirm_form");
+let sentDataFlag = false;
+let validateOK = false;
+const urlParams = new URLSearchParams(window.location.search);
+const uid = `U${urlParams.get('key')}`;
+let selectedName = "";
+let names = [];
+let allFrom = [];
+let allTo = [];
+let fromSelect = "";
+let toSelect = "";
+let isAdvancedFlag = false;
+
+if (uid) {
+    fetchNames();
+}
+
+
+async function fetchNames() {
+    const url = "https://script.google.com/macros/s/AKfycbycP5R3F77Que73ljRK0wkcROOvtsGN--4oE_fP_6eseeEDpb7t3O2TUJ7ncAlQAtdY/exec?uid=" + encodeURIComponent(uid);
+    const res = await fetch(url);
+    const json = await res.json();
+    names = json.names || [];
+    const nameInputSelect = document.getElementById("nameInput");
+    nameInputSelect.innerHTML = "";
+    names.forEach(val => {
+        const option = new Option(val, val);
+        if (val.includes("振替申請中") || val.includes("振替済み")) {
+            option.disabled = true;
+        }
+        nameInputSelect.appendChild(option);
+    });
+    
+    nameSubmitButton.disabled = false;
+    nameSubmitButton.classList.remove("disabled");
+
+    document.getElementById("loadingContainer").style.display = "none"; // ローディング非表示
+    name_form.classList.remove("hidden");
+}
+
+
+async function fetchMoto() {
+    const name = document.getElementById("nameInput").value.trim();
+    selectedName = name;
+    if (!name) return alert("名前を選択してください");
+
+    const date_form_title = document.getElementById("date_form_title");
+    date_form_title.innerText = `${selectedName}さんのお振替`;
+
+    // 次の画面へ
+    name_form.classList.add("hidden");
+    date_form.classList.remove("hidden");
+
+    const url = "https://script.google.com/macros/s/AKfycbycP5R3F77Que73ljRK0wkcROOvtsGN--4oE_fP_6eseeEDpb7t3O2TUJ7ncAlQAtdY/exec?name=" + encodeURIComponent(name);
+    const res = await fetch(url);
+    const json = await res.json();
+
+    allFrom = json.from || [];
+    if (json.isAdvanced == "advanced") isAdvancedFlag = true;
+    // isAdvanced = json.isAdvanced || false;
+
+    const fromSelect = document.getElementById("lessonFrom");
+    const toSelect = document.getElementById("lessonTo");
+
+    fromSelect.innerHTML = "";
+    toSelect.innerHTML = "";
+    toSelect.appendChild(new Option("振替元日時を選んでください", null));
+
+    allFrom.unshift("選択してください");
+    allFrom.forEach(val => {
+        fromSelect.appendChild(new Option(val, val));
+    });
+    
+    fromSelect.classList.remove("disabled");
+    // updateLessonTo();
+}
+
+async function fetchSaki() {
+    const name = document.getElementById("nameInput").value.trim();
+
+    const toSelect = document.getElementById("lessonTo");
+
+    toSelect.classList.add("disabled");
+    toSelect.disabled = true;
+
+    toSelect.innerHTML = "";
+
+    let furikaeFromDtText = "";
+    const fromSelect = document.getElementById("lessonFrom");
+    const selectedFrom = fromSelect.value;
+    const dateMatchFrom = selectedFrom.match(/^\d{4}\/\d{2}\/\d{2}/);  // 2025/06/08 を抽出
+    const timeMatchFrom = selectedFrom.match(/\d{2}:\d{2}-\d{2}:\d{2}/); // 15:00-16:30 を抽出
+    if (dateMatchFrom?.length > 0 && timeMatchFrom?.length > 0) {
+        furikaeFromDtText = `${dateMatchFrom[0]}_${timeMatchFrom[0]}`;
+        console.log(`furikaeFromDtText:${furikaeFromDtText}`);
+    }
+    let isAdvancedFlagText = "notAdvanced";
+    if (isAdvancedFlag) isAdvancedFlagText = "advanced"
+
+    // 次の画面へ
+    name_form.classList.add("hidden");
+    date_form.classList.remove("hidden");
+
+
+    const url = "https://script.google.com/macros/s/AKfycbycP5R3F77Que73ljRK0wkcROOvtsGN--4oE_fP_6eseeEDpb7t3O2TUJ7ncAlQAtdY/exec?sakiname=" + encodeURIComponent(name) + "&motodate=" + encodeURIComponent(furikaeFromDtText) + "&isadvanced=" + encodeURIComponent(isAdvancedFlagText);
+    const res = await fetch(url);
+    const json = await res.json();
+
+    allTo = json.to || [];
+    // allTo.unshift("選択してください");
+
+    toSelect.appendChild(new Option("選択してください", null));
+
+    // allTo.unshift("選択してください");
+    allTo.forEach(val => {
+        // if (val == "")
+        const dateMatchTo = val.match(/^\d{4}\/\d{2}\/\d{2}/);  // 2025/06/08 を抽出
+        const timeMatchTo = val.match(/\d{2}:\d{2}-\d{2}:\d{2}/); // 15:00-16:30 を抽出
+        const furikaeToDtText = `${dateMatchTo[0]}_${timeMatchTo[0]}`;
+
+        if (furikaeToDtText === furikaeFromDtText) return; // 同じ時間を除く
+        toSelect.appendChild(new Option(val, val));
+    });
+    toSelect.classList.remove("disabled");
+    toSelect.disabled = false;
+    // updateLessonTo();
+}
+
+function updateLessonTo() {
+    const fromSelect = document.getElementById("lessonFrom");
+    const selectedFrom = fromSelect.value;
+    const toSelect = document.getElementById("lessonTo");
+
+    let furikaeFromDtText = "";
+    toSelect.appendChild(new Option("選択してください", null));
+    const dateMatchFrom = selectedFrom.match(/^\d{4}\/\d{2}\/\d{2}/);  // 2025/06/08 を抽出
+    const timeMatchFrom = selectedFrom.match(/\d{2}:\d{2}-\d{2}:\d{2}/); // 15:00-16:30 を抽出
+
+    if (dateMatchFrom?.length > 0 && timeMatchFrom?.length > 0) {
+        furikaeFromDtText = `${dateMatchFrom[0]}_${timeMatchFrom[0]}`;
+        console.log(`furikaeFromDtText:${furikaeFromDtText}`);
+    }
+    
+    allTo.forEach(val => {
+        const dateMatchTo = val.match(/^\d{4}\/\d{2}\/\d{2}/);  // 2025/06/08 を抽出
+        const timeMatchTo = val.match(/\d{2}:\d{2}-\d{2}:\d{2}/); // 15:00-16:30 を抽出
+        const furikaeToDtText = `${dateMatchTo[0]}_${timeMatchTo[0]}`;
+
+        if (furikaeToDtText === furikaeFromDtText) return; // 同じ時間を除く
+        toSelect.appendChild(new Option(val, val));
+    });
+}
+
+function selectFrom() {
+    const selectedFrom = document.getElementById("lessonFrom").value;
+    fromSelect = selectedFrom;
+
+    const toSelect = document.getElementById("lessonTo");
+    if (selectedFrom !== "選択してください") {
+        toSelect.innerHTML = "";
+        toSelect.disabled = true;
+        toSelect.classList.add("disabled");
+        fetchSaki();
+    }
+    
+    // toSelect.innerHTML = "";
+    // toSelect.appendChild(new Option("選択してください", null));
+    // const dateMatchFrom = selectedFrom.match(/^\d{4}\/\d{2}\/\d{2}/);  // 2025/06/08 を抽出
+    // const timeMatchFrom = selectedFrom.match(/\d{2}:\d{2}-\d{2}:\d{2}/); // 15:00-16:30 を抽出
+    // const furikaeFromDtText = `${dateMatchFrom[0]}_${timeMatchFrom[0]}`;
+    
+    // allTo.forEach(val => {
+
+    //     const dateMatchTo = val.match(/^\d{4}\/\d{2}\/\d{2}/);  // 2025/06/08 を抽出
+    //     const timeMatchTo = val.match(/\d{2}:\d{2}-\d{2}:\d{2}/); // 15:00-16:30 を抽出
+    //     const furikaeToDtText = `${dateMatchTo[0]}_${timeMatchTo[0]}`;
+
+    //     // 同じ時間を除く
+    //     if (furikaeToDtText === furikaeFromDtText) {
+    //         console.log(`同じ時間を除く:${furikaeFromDtText}`);
+    //         ;
+    //     } else {
+    //         toSelect.appendChild(new Option(val, val));
+    //     }
+    // });
+    // toSelect.disabled = false;
+    // toSelect.classList.remove("disabled");
+}
+
+function validate() {
+    const fromVal = document.getElementById("lessonFrom").value;
+    const toVal = document.getElementById("lessonTo").value;
+    toSelect = toVal;
+
+    let reasonSelectFlag = false; // 選択されているか否かを判定するフラグ
+    for(let i = 0; i < document.furikae.reasons.length; i++){
+        // i番目のラジオボタンがチェックされているかを判定
+        if(document.furikae.reasons[i].checked){ 
+            reasonSelectFlag = true;    
+        }
+    }
+    const nextBtnToConfirm = document.getElementById("nextBtnToConfirm");
+    if (fromVal && fromVal != "選択してください" && toVal && toVal != "選択してください" && reasonSelectFlag) {        
+        nextBtnToConfirm.disabled = false;
+        nextBtnToConfirm.classList.remove("disabled");
+        validateOK = true;
+
+    } else {
+        validateOK = false;
+        nextBtnToConfirm.disabled = true;
+        nextBtnToConfirm.classList.add("disabled");
+
+    }
+}
+
+document.getElementById('customForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    const form = event.target;
+    const formData = new FormData(form);
+    // validate =============================
+    if (!validateOK) {
+        alert('全ての質問に回答してください。');
+        return;
+    }
+    
+    // form data ============================
+    let senduid = "";
+    if (uid) {
+        senduid = uid;
+    }
+
+    const furikaeFrom = formData.get('466402517');
+    const dateMatchFrom = furikaeFrom.match(/^\d{4}\/\d{2}\/\d{2}/);  // 2025/06/08 を抽出
+    const timeMatchFrom = furikaeFrom.match(/\d{2}:\d{2}-\d{2}:\d{2}/); // 15:00-16:30 を抽出
+    const furikaeFromDtText = `${dateMatchFrom[0]}_${timeMatchFrom[0]}`;
+    
+    const furikaeTo = formData.get('549770511');
+    const dateMatchTo = furikaeTo.match(/^\d{4}\/\d{2}\/\d{2}/);  // 2025/06/08 を抽出
+    const timeMatchTo = furikaeTo.match(/\d{2}:\d{2}-\d{2}:\d{2}/); // 15:00-16:30 を抽出
+    const furikaeToDtText = `${dateMatchTo[0]}_${timeMatchTo[0]}`;
+
+    const data = {
+        'entry.513998196': senduid, // uid
+        'entry.977785111': formData.get('977785111'), // name
+        'entry.466402517': furikaeFrom, // motoText
+        'entry.1346853064': furikaeFromDtText, // motoDt
+        'entry.549770511': furikaeTo, // ToText
+        'entry.1229355237': furikaeToDtText, // ToDt
+        'entry.1718735914': formData.get('reasons'), // reason
+        'entry.1778659659': formData.get('1778659659'), // message
+        'entry.2141492047': formData.get('2141492047'), // 確認
+    };
+    if (!sentDataFlag && validateOK) {
+        fetchFormData(data, form);
+    } else {
+        console.log("すでに送信済みです");
+    }
+
+});
+
+// 2026-12 改修: GoogleフォームではなくGASへ直接送り、結果(受付/満席など)をその場で受け取る
+const FURIKAE_API_URL = "https://script.google.com/macros/s/AKfycbycP5R3F77Que73ljRK0wkcROOvtsGN--4oE_fP_6eseeEDpb7t3O2TUJ7ncAlQAtdY/exec";
+let furikaeRequestId = "";
+let furikaeRequestSig = "";
+let furikaeSending = false;
+
+function newRequestId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+}
+
+function refreshLessonTo() {
+    if (typeof fetchSaki === "function") {
+        fetchSaki();
+    } else if (typeof fetchBoth === "function") {
+        fetchBoth();
+    }
+}
+
+function fetchFormData(data, form) {
+    if (sentDataFlag || furikaeSending) return;
+    furikaeSending = true;
+    // 内容が同じ再送は同じ申請ID(二重登録防止)、内容を変えたら新しい申請ID
+    const sig = JSON.stringify(data);
+    if (!furikaeRequestId || sig !== furikaeRequestSig) {
+        furikaeRequestId = newRequestId();
+        furikaeRequestSig = sig;
+    }
+    const submitBtn = document.getElementById("submitBtn");
+    const backBtns = document.querySelectorAll("[id=backBtn]");
+    submitBtn.disabled = true;
+    submitBtn.classList.add("disabled");
+    submitBtn.innerText = "送信中…";
+    backBtns.forEach(b => b.disabled = true);
+
+    const params = new URLSearchParams({
+        action: "furikae_submit",
+        requestId: furikaeRequestId,
+        uid: data["entry.513998196"] || "",
+        name: data["entry.977785111"] || "",
+        fromText: data["entry.466402517"] || "",
+        fromDt: data["entry.1346853064"] || "",
+        toText: data["entry.549770511"] || "",
+        toDt: data["entry.1229355237"] || "",
+        reason: data["entry.1718735914"] || "",
+        message: data["entry.1778659659"] || "",
+        confirm: data["entry.2141492047"] || "",
+    });
+
+    fetch(FURIKAE_API_URL, { method: "POST", body: params })
+    .then(res => res.json())
+    .then(json => {
+        if (json.status === "ok" || json.status === "duplicate") {
+            sentDataFlag = true;
+            form.reset();
+            document.getElementById("customForm").classList.add("hidden");
+            document.getElementById("thanks").classList.remove("hidden");
+            return;
+        }
+        if (json.status === "full" || json.status === "already") {
+            alert(json.message);
+            furikaeRequestId = ""; // 選び直しは別の申請として扱う
+            validateOK = false;
+            const nextBtn = document.getElementById("nextBtnToConfirm");
+            nextBtn.disabled = true;
+            nextBtn.classList.add("disabled");
+            backPage(2);
+            refreshLessonTo();
+            return;
+        }
+        alert(json.message || "送信に失敗しました。時間をおいてもう一度お試しください。");
+    })
+    .catch(() => {
+        // 同じ申請IDで再送すれば二重には登録されない
+        alert("通信に失敗しました。電波の良い場所で、もう一度「振替申請する」を押してください。");
+    })
+    .finally(() => {
+        furikaeSending = false;
+        if (!sentDataFlag) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove("disabled");
+            submitBtn.innerText = "振替申請する";
+            backBtns.forEach(b => b.disabled = false);
+        }
+    });
+}
+
+function toConfirm() {
+    const confirm_name = document.getElementById("confirm_name");
+    confirm_name.innerText = `${selectedName}さん`;
+    const confirm_from = document.getElementById("confirm_from");
+    confirm_from.innerText = fromSelect;
+    const confirm_to = document.getElementById("confirm_to");
+    confirm_to.innerText = toSelect;
+
+    date_form.classList.add("hidden");
+    confirm_form.classList.remove("hidden");
+}
+
+function backPage(num) {
+    if (num == 1) {
+        // 前の画面へ
+        name_form.classList.remove("hidden");
+        date_form.classList.add("hidden");
+    } else if (num == 2) {
+        // 前の画面へ
+        date_form.classList.remove("hidden");
+        confirm_form.classList.add("hidden");
+    }
+}
+
+
+document.getElementById("confirm").addEventListener("change", function() {
+    const submitBtn = document.getElementById("submitBtn");
+    if (this.checked) {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("disabled");
+
+        // チェック状態が変化したときの処理を記述
+    } else {
+        submitBtn.disabled = true;
+        submitBtn.classList.add("disabled");
+        // チェック状態が変化したときの処理を記述
+    }
+});
+
+</script>
+
+<style>
+/* ローディング用アニメーション */
+#loadingSpinner {
+    width: 4em;
+    height: 4em;
+    border-radius: 50%;
+    border: 0.25em solid #ffffff;
+    border-top-color: #333;
+    animation: spinner 1.5s linear infinite;
+}
+@keyframes spinner {
+    to {
+        transform: rotate(360deg);
+    }
+}
+.hidden {
+    display: none !important;
+}
+.form_item {
+    margin-bottom: 20px;
+    width: 100%;
+    max-width: 400px;
+}
+.form_item_title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+select {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    padding: 10px 15px;
+    font-size: 18px;
+    border: solid 1px #ffaf03;
+    border-radius: 5px;
+    background: #fffdf3;
+    background-image: url("./imgs/arrow.svg");
+    background-repeat: no-repeat;
+    background-size: 24px auto; /* 画像のサイズ（幅 高さ）*/
+    background-position: right 12px center; /* 画像の位置 */
+}
+select.disabled {
+    background: #c2c2c2;
+    border: solid 1px #636363;
+}
+select#nameInput {
+    width: 90%;
+}
+button.disabled {
+    opacity: 0.4 !important;
+    background: gray !important;
+}
+
+#date_form_title {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+#date_form_title:before,
+#date_form_title:after {
+    content: "";
+    height: 1px;
+    flex-grow: 1;
+    background-color: #666;
+}
+#date_form_title:before {
+    margin-right: 1rem;
+}
+
+#date_form_title:after {
+    margin-left: 1rem;
+}
+.radio-group-box label {
+    width: 48%;
+    margin-right: 2%;
+    margin-bottom: 10px;
+}
+.dott {
+    width: 20px;
+}
+.confirm_desc {
+    margin-bottom: 7px;
+    font-weight: bold;
+    display: flex;
+    flex-direction: row;
+}
+.confirm_desc_text {
+    padding-left: 6px;
+    font-size: 13px;
+}
+
+.confirm_infobox_item {
+    margin-bottom: 7px;
+    font-size: 15px;
+}
+
+span.confirm_infobox_item_title {
+    display: inline-block;
+    margin-right: 2px;
+    font-weight: bold;
+}
+
+</style>
+</body>
+</html>
